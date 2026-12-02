@@ -182,6 +182,15 @@ form.addEventListener("submit", async (event) => {
 
     $("productionValue").textContent =
       Number(data.estimated_production_tonnes).toFixed(2);
+    const historical = data.historical_comparsion;
+    if(historical){
+      $("historicalValue").textContent= historical.historical_average_yield_tonnes_per_hectare !==null 
+          ?
+      Number(historical.historical_average_yield_tonnes_per_hectare).toFixed(2)
+       + "tonnes/hectare"
+                  :"Historical data unavailable";
+          $("comparsionValue").textContent =historical.message;
+    }
 
     $("resultLocation").textContent =
       `${data.district}, ${data.state}`;
@@ -224,6 +233,7 @@ $("loadWeatherButton").addEventListener("click", async () => {
     );
 
     const data = await response.json();
+    console.log("API RESPONSE :",data)
 
     if (!response.ok) {
       throw new Error(data.detail || "Unable to load weather.");
