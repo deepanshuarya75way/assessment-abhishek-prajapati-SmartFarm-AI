@@ -184,7 +184,7 @@ form.addEventListener("submit", async (event) => {
       Number(data.estimated_production_tonnes).toFixed(2);
     const historical = data.historical_comparsion;
     if(historical){
-      $("historicalValue").textContent= historical.historical_average_yield_tonnes_per_hectare !==null 
+      $("historicalAverage").textContent= historical.historical_average_yield_tonnes_per_hectare !==null 
           ?
       Number(historical.historical_average_yield_tonnes_per_hectare).toFixed(2)
        + "tonnes/hectare"
