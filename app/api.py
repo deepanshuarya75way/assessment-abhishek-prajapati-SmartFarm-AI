@@ -200,6 +200,38 @@ def match_value(
     return mapping.get(
         normalized_value
     )
+def get_historical_average_yield(state,district):
+    district_data=kharif_df[
+        (kharif_df["State_Name"]==state)&
+    (kharif_df["District_Name"]==district)].copy()
+    if district_data.empty:
+        return None
+    if not {"Production","Area"}.issubset(district_data.columns):
+        return None
+    district_data["Production"]=pd.to_numeric(district_data["Production"],errors="coerce")
+    district_data["Area"]=pd.to_numeric(district_data["Area"],errors="coerce")
+
+    district_data =district_data[district_data["Production"].notna() &
+    district_data["Area"].notna() &
+    (district_data["Production"] >=0) &   (district_data["Area"] >0)]
+
+    if district_data.empty:
+            return NoneS
+    return float(
+        district_data["Production"].sum()/district_data["Area"].sum()
+
+        )
+def compare_yield(predicted,historical) -> str :
+    if historical is None:
+        return"Unavailable"
+    threshold =historical*0.05
+    difference=predicted -historical
+    if abs(difference) <=threshold:
+        return "near"
+    elif difference>0:
+        return "above"
+    else:
+        return "below"
 
 
 # ============================================================
@@ -482,6 +514,8 @@ def predict_yield(
         *
         request.area
     )
+    historical_average =get_historical_average_yield(matched_state,matched_district)
+    comparsion_status = compare_yield(predicted_yield,historical_average)
 
 
     # --------------------------------------------------------
@@ -525,8 +559,23 @@ def predict_yield(
         "estimated_production_tonnes":
             round(
                 estimated_production,
+                
                 2
             ),
+"historical_comparsion":{
+    "historical_average_yield_tonnes_per_hectare":(
+         round(historical_average,3)
+        if historical_average is not None
+        else None
+                ),
+            "status":comparsion_status,
+            "message":(
+                "Historical average unavailable for this district."
+                if historical_average is None
+                else f"{comparsion_status .title()} historical average."
+
+            )
+            },
 
         "model_metrics": {
 
